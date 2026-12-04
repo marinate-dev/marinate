@@ -268,14 +268,16 @@
     "status": "deprecated",
     "pricing": {
       "inPerMTok": 2,
-      "outPerMTok": 8
+      "outPerMTok": 8,
+      "verifiedAt": "2026-10-15",
+      "source": "https://developers.openai.com/api/docs/pricing"
     },
     "sources": [
       "https://developers.openai.com/api/docs/deprecations",
       "https://developers.openai.com/api/docs/changelog",
       "https://developers.openai.com/api/docs/models/gpt-4.1"
     ],
-    "verifiedAt": "2026-10-15",
+    "verifiedAt": "2026-12-04",
     "retiresAt": "2027-01-14",
     "successor": "gpt-6-luna"
   },
@@ -293,13 +295,15 @@
     "successor": "gpt-6-luna",
     "pricing": {
       "inPerMTok": 0.4,
-      "outPerMTok": 1.6
+      "outPerMTok": 1.6,
+      "verifiedAt": "2026-10-15",
+      "source": "https://developers.openai.com/api/docs/pricing"
     },
     "sources": [
       "https://developers.openai.com/api/docs/deprecations",
       "https://developers.openai.com/api/docs/models/gpt-4.1-mini"
     ],
-    "verifiedAt": "2026-10-15"
+    "verifiedAt": "2026-12-04"
   },
   {
     "id": "gpt-4o",
@@ -313,14 +317,16 @@
     "status": "deprecated",
     "pricing": {
       "inPerMTok": 2.5,
-      "outPerMTok": 10
+      "outPerMTok": 10,
+      "verifiedAt": "2026-10-15",
+      "source": "https://developers.openai.com/api/docs/pricing"
     },
     "sources": [
       "https://developers.openai.com/api/docs/deprecations",
       "https://developers.openai.com/api/docs/changelog",
       "https://developers.openai.com/api/docs/models/gpt-4o"
     ],
-    "verifiedAt": "2026-10-15",
+    "verifiedAt": "2026-12-04",
     "retiresAt": "2027-01-14",
     "successor": "gpt-6-luna"
   },
@@ -335,14 +341,16 @@
     "status": "deprecated",
     "pricing": {
       "inPerMTok": 0.15,
-      "outPerMTok": 0.6
+      "outPerMTok": 0.6,
+      "verifiedAt": "2026-10-15",
+      "source": "https://developers.openai.com/api/docs/pricing"
     },
     "sources": [
       "https://developers.openai.com/api/docs/deprecations",
       "https://developers.openai.com/api/docs/changelog",
       "https://developers.openai.com/api/docs/models/gpt-4o-mini"
     ],
-    "verifiedAt": "2026-10-15",
+    "verifiedAt": "2026-12-04",
     "retiresAt": "2027-01-14",
     "successor": "gpt-6-luna"
   },
@@ -357,17 +365,19 @@
     "released": "2025-08-07",
     "status": "deprecated",
     "retiresAt": "2026-12-11",
-    "successor": "gpt-5.6-sol",
+    "successor": "gpt-6.2-sol",
     "pricing": {
       "inPerMTok": 1.25,
-      "outPerMTok": 10
+      "outPerMTok": 10,
+      "verifiedAt": "2026-07-23",
+      "source": "https://developers.openai.com/api/docs/pricing"
     },
     "sources": [
       "https://developers.openai.com/api/docs/deprecations",
       "https://developers.openai.com/api/docs/changelog",
       "https://developers.openai.com/api/docs/models/gpt-5"
     ],
-    "verifiedAt": "2026-07-23"
+    "verifiedAt": "2026-12-04"
   },
   {
     "id": "gpt-5.1-2025-11-13",
@@ -380,16 +390,18 @@
     "released": "2025-11-13",
     "status": "deprecated",
     "retiresAt": "2027-04-01",
-    "successor": "gpt-6-sol",
+    "successor": "gpt-6.2-sol",
     "pricing": {
       "inPerMTok": 1.25,
-      "outPerMTok": 10
+      "outPerMTok": 10,
+      "verifiedAt": "2026-10-15",
+      "source": "https://developers.openai.com/api/docs/pricing"
     },
     "sources": [
       "https://developers.openai.com/api/docs/deprecations",
       "https://developers.openai.com/api/docs/models/gpt-5.1"
     ],
-    "verifiedAt": "2026-10-15"
+    "verifiedAt": "2026-12-04"
   },
   {
     "id": "gpt-4-turbo",
@@ -506,17 +518,19 @@
     "released": "2025-04-16",
     "status": "deprecated",
     "retiresAt": "2026-12-11",
-    "successor": "gpt-5.6-sol",
+    "successor": "gpt-6.2-sol",
     "pricing": {
       "inPerMTok": 2,
-      "outPerMTok": 8
+      "outPerMTok": 8,
+      "verifiedAt": "2026-07-23",
+      "source": "https://developers.openai.com/api/docs/pricing"
     },
     "sources": [
       "https://developers.openai.com/api/docs/deprecations",
       "https://developers.openai.com/api/docs/changelog",
       "https://developers.openai.com/api/docs/models/o3"
     ],
-    "verifiedAt": "2026-07-23"
+    "verifiedAt": "2026-12-04"
   },
   {
     "id": "o1-preview",
@@ -692,11 +706,11 @@
     ],
     "status": "deprecated",
     "retiresAt": "2026-12-11",
-    "successor": "gpt-5.6-terra",
+    "successor": "gpt-6.1-terra",
     "sources": [
       "https://developers.openai.com/api/docs/deprecations"
     ],
-    "verifiedAt": "2026-07-24"
+    "verifiedAt": "2026-12-04"
   },
   {
     "id": "gpt-5-nano-2025-08-07",
@@ -706,11 +720,11 @@
     ],
     "status": "deprecated",
     "retiresAt": "2026-12-11",
-    "successor": "gpt-5.6-luna",
+    "successor": "gpt-6-luna",
     "sources": [
       "https://developers.openai.com/api/docs/deprecations"
     ],
-    "verifiedAt": "2026-07-24"
+    "verifiedAt": "2026-12-04"
   },
   {
     "id": "gpt-5-pro-2025-10-06",
@@ -720,11 +734,11 @@
     ],
     "status": "deprecated",
     "retiresAt": "2026-12-11",
-    "successor": "gpt-5.6-sol",
+    "successor": "gpt-6.2-sol",
     "sources": [
       "https://developers.openai.com/api/docs/deprecations"
     ],
-    "verifiedAt": "2026-07-24"
+    "verifiedAt": "2026-12-04"
   },
   {
     "id": "o3-pro-2025-06-10",
@@ -734,11 +748,11 @@
     ],
     "status": "deprecated",
     "retiresAt": "2026-12-11",
-    "successor": "gpt-5.6-sol",
+    "successor": "gpt-6.2-sol",
     "sources": [
       "https://developers.openai.com/api/docs/deprecations"
     ],
-    "verifiedAt": "2026-07-24"
+    "verifiedAt": "2026-12-04"
   },
   {
     "id": "gpt-4-0613",
@@ -851,14 +865,16 @@
     "generation": 5.4,
     "pricing": {
       "inPerMTok": 0.2,
-      "outPerMTok": 1.25
+      "outPerMTok": 1.25,
+      "verifiedAt": "2026-10-15",
+      "source": "https://developers.openai.com/api/docs/pricing"
     },
     "sources": [
       "https://developers.openai.com/api/docs/deprecations",
       "https://developers.openai.com/api/docs/models",
       "https://developers.openai.com/api/docs/pricing"
     ],
-    "verifiedAt": "2026-10-15",
+    "verifiedAt": "2026-12-04",
     "retiresAt": "2027-04-01",
     "successor": "gpt-6-luna"
   },
@@ -888,15 +904,17 @@
     "generation": 5.3,
     "pricing": {
       "inPerMTok": 1.75,
-      "outPerMTok": 14.0
+      "outPerMTok": 14.0,
+      "verifiedAt": "2026-10-15",
+      "source": "https://developers.openai.com/api/docs/pricing"
     },
     "sources": [
       "https://developers.openai.com/api/docs/deprecations",
       "https://developers.openai.com/api/docs/models",
       "https://developers.openai.com/api/docs/pricing"
     ],
-    "verifiedAt": "2026-10-15",
+    "verifiedAt": "2026-12-04",
     "retiresAt": "2027-04-01",
-    "successor": "gpt-6-sol"
+    "successor": "gpt-6.2-sol"
   }
 ]
