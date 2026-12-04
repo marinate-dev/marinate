@@ -15,7 +15,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: marinate-dev/action@v1
+      - uses: marinate-dev/marinate/packages/action@main
         with:
           fail-on: breaks        # breaks | upgrade | behavior | stale | none
           version: '0.1.0'       # pin in security-sensitive CI (recommended)
@@ -39,4 +39,5 @@ With `prices-check: 'true'` the action also compares each workflow's models and
 published list rates with the lock file, adds what changed to the job summary, and
 fails the job if anything moved (or if there is no lock yet). Accept a change by
 running `marinate prices --update` and committing the lock. This suits a weekly
-scheduled workflow; see "Prices by workflow" in the main README.
+scheduled workflow; see "Prices by workflow" in the main README. It needs
+`marinate-audit` 0.2.0 or later, so set `version` to `0.2.0` or newer (or leave it on `latest`).

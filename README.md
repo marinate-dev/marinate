@@ -107,7 +107,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: marinate-dev/action@v1
+      - uses: marinate-dev/marinate/packages/action@main
         with:
           fail-on: none
           prices-check: 'true'
