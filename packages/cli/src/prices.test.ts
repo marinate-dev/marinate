@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { parsePriceLock } from '@marinate-audit/engine';
 import type { Catalog } from '@marinate-audit/engine';
 import { isExitError } from './errors.js';
@@ -199,8 +199,8 @@ describe('marinate prices (CLI)', () => {
 
   it('names the lock after the config it sits beside', () => {
     expect(lockPathFor('/repo')).toBe(join('/repo', 'marinate.prices.lock.json'));
-    expect(lockPathFor('/repo', '/cfg/app.marinate.config.json')).toBe(join('/cfg', 'app.marinate.prices.lock.json'));
-    expect(lockPathFor('/repo', '/cfg/marinate.config.json')).toBe(join('/cfg', 'marinate.prices.lock.json'));
-    expect(lockPathFor('/repo', '/cfg/team.json')).toBe(join('/cfg', 'team.prices.lock.json'));
+    expect(lockPathFor('/repo', '/cfg/app.marinate.config.json')).toBe(resolve('/cfg', 'app.marinate.prices.lock.json'));
+    expect(lockPathFor('/repo', '/cfg/marinate.config.json')).toBe(resolve('/cfg', 'marinate.prices.lock.json'));
+    expect(lockPathFor('/repo', '/cfg/team.json')).toBe(resolve('/cfg', 'team.prices.lock.json'));
   });
 });
