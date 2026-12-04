@@ -124,6 +124,14 @@ runs:
               lines.push("");
               lines.push(`**${r.changes.length} change${r.changes.length === 1 ? "" : "s"} since the lock.** Published list rates only, never a quality comparison. Run \`marinate prices --update\` and commit the lock to accept them.`);
             }
+            if (Array.isArray(r.upcoming) && r.upcoming.length > 0) {
+              lines.push("");
+              lines.push("**Coming up** (already recorded in the lock, so it does not fail the check):");
+              lines.push("");
+              for (const c of r.upcoming) {
+                lines.push(`- \`${c.workflow}\`${c.model ? ` · ${c.model}` : ""}: ${c.message}`);
+              }
+            }
           }
           fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join("\n") + "\n");
         '

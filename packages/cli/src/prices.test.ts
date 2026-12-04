@@ -101,6 +101,14 @@ describe('marinate prices (CLI)', () => {
     const check = run(root, { mode: 'check' });
     expect(check.code).toBe(0);
     expect(check.out).toContain('No changes since the lock.');
+    // The accepted lock still shows the rate that doubles on 2027-01-01.
+    expect(check.out).toContain('Coming up · already recorded in the lock, so it does not fail the check');
+    expect(check.out).toContain('SUMMARY_MODEL · gemini-9.0-flash');
+    expect(check.out).toContain('From 2027-01-01 (in 28 days) it becomes $1.50 in / $7.50 out per MTok');
+    const asJson = JSON.parse(run(root, { mode: 'check', json: true }).out);
+    expect(asJson.upcoming.map((c: { rule: string; model: string }) => [c.rule, c.model])).toEqual([
+      ['PW-RATE-SCHEDULED', 'gemini-9.0-flash'],
+    ]);
   });
 
   it('--check exits 1 when a workflow changes model, with the rule id', () => {

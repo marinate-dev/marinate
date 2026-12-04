@@ -59,8 +59,8 @@ export const RULE_INFO: Readonly<Record<string, RuleInfo>> = {
   'PW-RATE-SCHEDULED': {
     id: 'PW-RATE-SCHEDULED',
     title: 'A dated rate change is coming',
-    what: "A workflow model is on a time-bound rate (for example an introductory price) that ends within the horizon (`--horizon`, default 45 days). The change states the end date, the rate that follows, and the multiple. It alerts once: `--update` records it, and it does not alert again for the same end date.",
-    severity: 'Fails `marinate prices --check` (exit 1) until `--update` acknowledges it.',
+    what: "A workflow model is on a time-bound rate (for example an introductory price) that ends within the horizon (`--horizon`, default 45 days). The change states the end date, the rate that follows, and the multiple. It fails the check once: `--update` records it, and it does not fail again for the same end date. Until the change happens, every `--check` run still lists it under \"Coming up\".",
+    severity: 'Fails `marinate prices --check` (exit 1) until `--update` acknowledges it. After that it is listed, not failed.',
   },
   'PW-MODEL-CHANGED': {
     id: 'PW-MODEL-CHANGED',

@@ -234,6 +234,7 @@ export function renderPriceCheck(check: PriceCheck, lockPath: string): string {
   lines.push('');
   if (check.changes.length === 0) {
     lines.push(' No changes since the lock.');
+    renderUpcoming(lines, check);
     return lines.join('\n') + '\n';
   }
   const width = Math.max(...check.changes.map((c) => c.rule.length));
@@ -250,5 +251,20 @@ export function renderPriceCheck(check: PriceCheck, lockPath: string): string {
     ` ${plural(check.changes.length, 'change')} since the lock. Run \`marinate prices --update\` to accept ${check.changes.length === 1 ? 'it' : 'them'};` +
       ' `marinate --explain <RULE>` says what each rule means.',
   );
+  renderUpcoming(lines, check);
   return lines.join('\n') + '\n';
+}
+
+/** Dated changes the lock already records: shown on every run, never a failure. */
+function renderUpcoming(lines: string[], check: PriceCheck): void {
+  if (check.upcoming.length === 0) return;
+  lines.push('');
+  lines.push(' Coming up · already recorded in the lock, so it does not fail the check');
+  for (const c of check.upcoming) {
+    lines.push(`   ${c.model ? `${c.workflow} · ${c.model}` : c.workflow}`);
+    lines.push(`      ${c.message}`);
+    if (c.sources.length > 0) {
+      lines.push(`      source: ${c.sources[0]}${c.verifiedAt ? ` · price verified ${c.verifiedAt}` : ''}`);
+    }
+  }
 }

@@ -85,7 +85,7 @@ npx marinate-audit prices --update     # record today's models and rates in mari
 npx marinate-audit prices --check      # compare with the lock; exit 1 if anything moved, 2 if there is no lock
 ```
 
-`--check` reports a rate that differs from the lock, a dated rate change coming within 45 days (`--horizon` changes this), a workflow whose models changed, a workflow that appeared or disappeared, and a cheaper model released since the lock date. A coming rate change is reported once: `--update` records it, and it isn't reported again. Run `marinate --explain PW-RATE-CHANGED` (or any other rule id it prints) for what each one means.
+`--check` reports a rate that differs from the lock, a dated rate change coming within 45 days (`--horizon` changes this), a workflow whose models changed, a workflow that appeared or disappeared, and a cheaper model released since the lock date. A coming rate change fails the check once: `--update` records it, and after that every run lists it under "Coming up" without failing, until the day it happens. Run `marinate --explain PW-RATE-CHANGED` (or any other rule id it prints) for what each one means.
 
 The lock sits beside the config. With `--config ../ops/app.marinate.config.json` it is `../ops/app.marinate.prices.lock.json`, so the config and lock can live outside the repository you scan.
 

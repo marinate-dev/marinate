@@ -659,4 +659,10 @@ export interface PriceCheck {
   readonly dataVersion: string;
   readonly horizonDays: number;
   readonly changes: readonly PriceChange[];
+  /**
+   * Dated rate changes inside the horizon that the lock already records. They never
+   * fail the check. They are repeated on every run until the change happens, so a
+   * change that was accepted weeks ago is not forgotten on the day it lands.
+   */
+  readonly upcoming: readonly PriceChange[];
 }

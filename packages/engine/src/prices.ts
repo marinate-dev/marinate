@@ -625,11 +625,13 @@ function sourcesOf(price: RateFacts | undefined): readonly string[] {
 /**
  * Compare today's report with a lock. Every change carries a rule id (`--explain`).
  *
- * A dated rate change alerts ONCE, before it happens: it is reported when it falls
- * inside the horizon and the lock has not recorded it while it was inside the
- * horizon. `--update` writes the end date with today's lock date, which acknowledges
- * it. Recording only the end date would not be enough: a lock written four months
- * ahead of a change would otherwise swallow the warning the change most needs.
+ * A dated rate change FAILS the check once, before it happens: it is a change when
+ * it falls inside the horizon and the lock has not recorded it while it was inside
+ * the horizon. `--update` writes the end date with today's lock date, which
+ * acknowledges it. Recording only the end date would not be enough: a lock written
+ * four months ahead of a change would otherwise swallow the warning the change most
+ * needs. An acknowledged change moves to `upcoming`, which is listed on every run
+ * and never fails, so accepting the lock does not hide a rate that is about to move.
  */
 export function diffPriceLock(
   report: PriceReport,
@@ -640,6 +642,7 @@ export function diffPriceLock(
   const horizonDays = options.horizonDays ?? DEFAULT_HORIZON_DAYS;
   const today = report.asOf;
   const changes: PriceChange[] = [];
+  const upcoming: PriceChange[] = [];
   const nowNames = new Set(report.workflows.map((w) => w.name));
 
   for (const w of report.workflows) {
@@ -739,8 +742,7 @@ export function diffPriceLock(
       const lm = lockedById.get(m.id);
       const acknowledged =
         lm?.timeBoundThrough === through && daysBetween(lock.date, s.on) <= horizonDays;
-      if (acknowledged) continue;
-      changes.push({
+      (acknowledged ? upcoming : changes).push({
         rule: 'PW-RATE-SCHEDULED',
         workflow: w.name,
         model: m.id,
@@ -799,5 +801,6 @@ export function diffPriceLock(
     dataVersion: report.dataVersion,
     horizonDays,
     changes,
+    upcoming,
   };
 }

@@ -394,7 +394,21 @@ describe('price lock', () => {
     expect(first[0]!.message).toContain('From 2027-01-01 (in 28 days)');
     expect(first[0]!.multiple).toBe(2);
     // `--update` writes today's lock: acknowledged, no repeat.
-    expect(diffPriceLock(fresh, buildPriceLock(fresh), CATALOG).changes).toEqual([]);
+    const accepted = diffPriceLock(fresh, buildPriceLock(fresh), CATALOG);
+    expect(accepted.changes).toEqual([]);
+    // Accepting it must not hide it: it stays listed, without failing, until it lands.
+    expect(accepted.upcoming.map((c) => [c.rule, c.multiple])).toEqual([['PW-RATE-SCHEDULED', 2]]);
+    expect(accepted.upcoming[0]!.message).toBe(first[0]!.message);
+    // A change that still fails the check is not listed twice.
+    expect(diffPriceLock(fresh, early, CATALOG).upcoming).toEqual([]);
+  });
+
+  it('upcoming is empty outside the horizon and once the dated change has happened', () => {
+    const fresh = report({ summary: workflows.summary });
+    const lock = buildPriceLock(fresh);
+    expect(diffPriceLock(fresh, lock, CATALOG, { horizonDays: 20 }).upcoming).toEqual([]);
+    const later = report({ summary: workflows.summary }, { today: '2027-01-02' });
+    expect(diffPriceLock(later, lock, CATALOG).upcoming).toEqual([]);
   });
 
   it('PW-RATE-SCHEDULED alerts again for a NEW end date and stays quiet outside the horizon', () => {
