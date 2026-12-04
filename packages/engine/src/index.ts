@@ -20,6 +20,28 @@ export {
   DEFAULT_MIX,
   type CatalogIndex,
 } from './catalog.js';
+export {
+  priceReport,
+  groupWorkflows,
+  workflowNameOnLine,
+  rateFacts,
+  cheaperModels,
+  costPer30Days,
+  unknownWatchIds,
+  buildPriceLock,
+  parsePriceLock,
+  diffPriceLock,
+  formatUsd,
+  formatRate,
+  formatMix,
+  formatMultiple,
+  DEFAULT_HORIZON_DAYS,
+  DEFAULT_STALE_AFTER_DAYS,
+  DEFAULT_SINCE_DAYS,
+  PRICE_LOCK_VERSION,
+  type WorkflowGroup,
+  type WorkflowGrouping,
+} from './prices.js';
 export { isValidDate, addDays, daysBetween } from './dates.js';
 export { pathMatches } from './glob.js';
 export { findingKey } from './key.js';
@@ -32,4 +54,4 @@ export {
 export { RULE_INFO, explainRule } from './explain.js';
 
 /** Engine version, reported for reproducibility. */
-export const ENGINE_VERSION = '0.1.1';
+export const ENGINE_VERSION = '0.2.0';

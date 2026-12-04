@@ -55,12 +55,12 @@ describe('engine purity (PLAN.md §11)', () => {
   // Keeping the engine IO-free is what lets the same code run in a browser
   // playground and an MCP server later with no refactor.
   it('imports no node: builtins in engine sources', () => {
-    // Every engine module, not just the entry points: a new module (dates.ts,
-    // glob.ts) is exactly where an accidental `node:fs` import would slip in.
+    // Every engine module, not just the entry points: a new module (prices.ts,
+    // dates.ts) is exactly where an accidental `node:fs` import would slip in.
     const sources = readdirSync(fileURLToPath(new URL('.', import.meta.url)))
       .filter((f) => f.endsWith('.ts') && !f.endsWith('.test.ts'))
       .map((f) => `./${f}`);
-    expect(sources).toContain('./dates.ts');
+    expect(sources).toContain('./prices.ts');
 
     for (const relative of sources) {
       const path = fileURLToPath(new URL(relative, import.meta.url));

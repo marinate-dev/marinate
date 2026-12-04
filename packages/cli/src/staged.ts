@@ -9,6 +9,7 @@
 
 import { execFileSync } from 'node:child_process';
 import type { InputFile } from '@marinate-audit/engine';
+import { isPriceLockFile } from './walk.js';
 
 const SCAN_EXTENSIONS = new Set([
   '.py', '.ts', '.tsx', '.js', '.jsx', '.mjs', '.cjs', '.rb', '.go', '.java',
@@ -58,6 +59,7 @@ export function readStaged(root: string): StagedResult {
   const errors: string[] = [];
   for (const path of paths) {
     if (!(SCAN_EXTENSIONS.has(extensionOf(path)) || isEnvFile(path))) continue;
+    if (isPriceLockFile(path.slice(path.lastIndexOf('/') + 1))) continue;
     try {
       const text = git(root, ['show', `:${path}`]);
       files.push({ path, text });
