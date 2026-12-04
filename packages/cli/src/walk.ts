@@ -55,8 +55,18 @@ function isEnvFile(name: string): boolean {
   return name === '.env' || name.startsWith('.env.');
 }
 
+/**
+ * `marinate prices --update` writes a lock file full of model IDs. It is Marinate's own
+ * record, not a pin anyone deploys, so scanning it would only echo the lock back as
+ * findings.
+ */
+export function isPriceLockFile(name: string): boolean {
+  return name === 'marinate.prices.lock.json' || name.endsWith('.marinate.prices.lock.json');
+}
+
 function shouldScanFile(name: string): boolean {
   if (isMinifiedName(name)) return false;
+  if (isPriceLockFile(name)) return false;
   return SCAN_EXTENSIONS.has(extensionOf(name)) || isEnvFile(name);
 }
 

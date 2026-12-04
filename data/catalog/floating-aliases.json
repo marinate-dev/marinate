@@ -93,10 +93,10 @@
   {
     "alias": "fable",
     "publisher": "anthropic",
-    "currently": "claude-fable-5-1",
+    "currently": "claude-fable-5-2",
     "sources": [
       "https://code.claude.com/docs/en/model-config"
     ],
-    "verifiedAt": "2026-09-29"
+    "verifiedAt": "2026-12-04"
   }
 ]

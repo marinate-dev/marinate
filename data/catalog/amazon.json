@@ -1,0 +1,28 @@
+[
+  {
+    "id": "amazon.ergo-1.0",
+    "publisher": "amazon",
+    "aliases": [
+      "us.amazon.ergo-1.0",
+      "global.amazon.ergo-1.0"
+    ],
+    "released": "2026-12-01",
+    "status": "active",
+    "pricing": {
+      "inPerMTok": 1,
+      "outPerMTok": 3,
+      "verifiedAt": "2026-12-04",
+      "source": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-ergo-1-0.html"
+    },
+    "platformNotes": {
+      "bedrock": {
+        "note": "The rate shown is the Global cross-Region profile (global.amazon.ergo-1.0). The US profile (us.amazon.ergo-1.0) lists at $1.10 in / $3.30 out per MTok. In-Region inference is not supported. Text in, text out."
+      }
+    },
+    "sources": [
+      "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-ergo-1-0.html",
+      "https://aws.amazon.com/ergo"
+    ],
+    "verifiedAt": "2026-12-04"
+  }
+]

@@ -63,6 +63,31 @@ describe('detectReferences', () => {
     expect(byRaw['claude-opus-4-8']).toBe(4);
   });
 
+  describe('amazon grammar', () => {
+    const raws = (text: string) =>
+      detectReferences({ path: 'x.py', text }).map((r) => `${r.publisher}:${r.raw}`);
+
+    it('matches Bedrock IDs with and without an inference-profile prefix', () => {
+      expect(raws('a = "amazon.ergo-1.0"')).toEqual(['amazon:amazon.ergo-1.0']);
+      expect(raws('b = "us.amazon.ergo-1.0"')).toEqual(['amazon:us.amazon.ergo-1.0']);
+      expect(raws('c = "global.amazon.ergo-1.0"')).toEqual(['amazon:global.amazon.ergo-1.0']);
+      expect(raws('d = "apac.amazon.titan-text-express-v1"')).toEqual(['amazon:apac.amazon.titan-text-express-v1']);
+    });
+
+    it('matches uncatalogued Nova and Titan IDs in full, colon version included', () => {
+      expect(raws('modelId="amazon.nova-pro-v1:0"')).toEqual(['amazon:amazon.nova-pro-v1:0']);
+      expect(raws('eu.amazon.nova-2-lite-v1:0')).toEqual(['amazon:eu.amazon.nova-2-lite-v1:0']);
+    });
+
+    it('does not swallow a sentence-ending dot', () => {
+      expect(raws('We moved to amazon.ergo-1.0.')).toEqual(['amazon:amazon.ergo-1.0']);
+    });
+
+    it('ignores Amazon URLs and hyphenated page names', () => {
+      expect(raws('see https://aws.amazon.com/ergo and model-card-amazon-ergo-1-0.html')).toEqual([]);
+    });
+  });
+
   it('does not crash or match on a file with no models', () => {
     const refs = detectReferences({ path: 'x.ts', text: 'const x = 1 + 2;\n// nothing here' });
     expect(refs).toEqual([]);

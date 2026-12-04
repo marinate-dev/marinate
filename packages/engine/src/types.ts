@@ -23,7 +23,8 @@ export type Publisher =
   | 'google'
   | 'xai'
   | 'meta'
-  | 'mistral';
+  | 'mistral'
+  | 'amazon';
 
 /**
  * Where the request is actually served. Not cosmetic: retirement schedules and
@@ -105,11 +106,33 @@ export type FixConfidence = 'mechanical' | 'guided' | 'manual';
 
 export type LifecycleStatus = 'active' | 'deprecated' | 'retired';
 
-export interface Pricing {
-  /** USD per million input tokens, published list rate. */
+/**
+ * A dated temporary rate the publisher says is in effect now and ends on a stated day
+ * (an introductory price, a launch discount). On any date up to and including
+ * `through` it is the rate in effect; after that the durable `Pricing` rate applies.
+ */
+export interface TimeBoundRate {
   readonly inPerMTok: number;
-  /** USD per million output tokens, published list rate. */
   readonly outPerMTok: number;
+  /** Last day (YYYY-MM-DD, inclusive) the temporary rate applies. */
+  readonly through: string;
+}
+
+export interface Pricing {
+  /** USD per million input tokens, the durable published list rate. */
+  readonly inPerMTok: number;
+  /** USD per million output tokens, the durable published list rate. */
+  readonly outPerMTok: number;
+  /**
+   * Day the PRICE was last read off the publisher's page. Prices are re-read more often
+   * than lifecycle facts, so this can be newer than the entry's `verifiedAt`, which it
+   * falls back to when absent.
+   */
+  readonly verifiedAt?: string;
+  /** The pricing page the rate was read from. */
+  readonly source?: string;
+  /** A dated temporary rate currently in effect, if the publisher states one. */
+  readonly timeBound?: TimeBoundRate;
 }
 
 /** Capability flags exist only for publishers that have compatibility rules. */
@@ -394,4 +417,252 @@ export interface AnalyzeOptions {
   /** Injected so the engine stays deterministic and free of ambient clocks. */
   readonly now: string;
   readonly cliVersion: string;
+}
+
+// ---------------------------------------------------------------------------
+// Prices by workflow (`marinate prices`)
+//
+// Same discipline as PriceContext: published list rates only, the input:output mix
+// behind every blended number is stated, and a dollar figure exists only when the
+// user supplied MEASURED token usage. Nothing here compares quality or capability.
+// ---------------------------------------------------------------------------
+
+/** Input:output token weighting for a blended rate. The default is 3:1. */
+export interface TokenMix {
+  readonly in: number;
+  readonly out: number;
+}
+
+/** Token counts the user measured (from their own logs or provider dashboard). */
+export interface MeasuredUsage {
+  readonly inTok: number;
+  readonly outTok: number;
+  /** How many days the counts cover. */
+  readonly days: number;
+  /** Day the counts were taken. */
+  readonly asOf?: string;
+  /** Where the counts came from, in the user's words. */
+  readonly source?: string;
+}
+
+/** One named job in the user's app ("chat", "news ranking"), as configured. */
+export interface WorkflowSpec {
+  /** Globs; a reference must sit in a matching file. */
+  readonly paths?: readonly string[];
+  /** Strings; at least one must appear on the same line as the reference. */
+  readonly keys?: readonly string[];
+  /**
+   * Declared model(s) for a workflow whose real value lives somewhere the scanner
+   * cannot see (an environment variable). When present it replaces scanning.
+   */
+  readonly model?: string | readonly string[];
+  readonly mix?: TokenMix;
+  /** Catalog IDs to show alongside the current model. */
+  readonly watch?: readonly string[];
+  readonly usage?: MeasuredUsage;
+}
+
+export interface Rate {
+  readonly inPerMTok: number;
+  readonly outPerMTok: number;
+}
+
+/** The rate in effect on a given day. */
+export interface EffectiveRate extends Rate {
+  /** `standard` = the durable list rate; `time-bound` = a dated temporary rate. */
+  readonly kind: 'standard' | 'time-bound';
+  /** Set when `kind` is `time-bound`: the last day it applies. */
+  readonly through?: string;
+}
+
+/** A rate change the catalog already knows the date of (a time-bound rate ending). */
+export interface ScheduledRateChange {
+  /** First day the new rate applies. */
+  readonly on: string;
+  readonly from: Rate;
+  readonly to: Rate;
+  /** Blended `to` ÷ blended `from`, at the workflow's mix. */
+  readonly multiple: number;
+}
+
+/** Everything the report says about one model's price, with its provenance. */
+export interface RateFacts {
+  readonly rate: EffectiveRate;
+  /** Blended rate per MTok at the workflow's mix. */
+  readonly blended: number;
+  readonly scheduled?: ScheduledRateChange;
+  readonly source?: string;
+  /** Day the price was last verified (pricing.verifiedAt, else the entry's). */
+  readonly verifiedAt: string;
+  /** True when `verifiedAt` is more than the staleness threshold before the report date. */
+  readonly verificationOld: boolean;
+}
+
+export interface ModelLocation {
+  readonly file: string;
+  readonly line: number;
+  /** The string as written (may be an alias or a floating alias). */
+  readonly raw: string;
+}
+
+/** A model that is NOT in the workflow, listed only because its list rate is lower. */
+export interface CheaperModel {
+  readonly id: string;
+  readonly publisher: Publisher;
+  readonly released: string;
+  readonly price: RateFacts;
+  /** Its blended rate ÷ the workflow model's blended rate (< 1). */
+  readonly multiple: number;
+}
+
+export interface WorkflowModel {
+  /** Catalog ID when known, else the string as written. */
+  readonly id: string;
+  readonly known: boolean;
+  readonly publisher?: Publisher;
+  /** True when it came from the workflow's `model` setting rather than a scan. */
+  readonly declared: boolean;
+  /** Set when a location pins a floating alias that resolves to `id` today. */
+  readonly viaFloatingAlias?: string;
+  readonly locations: readonly ModelLocation[];
+  readonly status?: LifecycleStatus;
+  readonly retiresAt?: string;
+  readonly successor?: string;
+  readonly price?: RateFacts;
+  /** A documented serving note (for example a per-profile price), shown as is. */
+  readonly note?: string;
+  /**
+   * Up to 3 active models released since the report's `since` date with a lower list
+   * rate, leaving out models the workflow already runs or watches.
+   */
+  readonly cheaperSince: readonly CheaperModel[];
+}
+
+export interface WatchCandidate {
+  readonly id: string;
+  readonly publisher: Publisher;
+  readonly status: LifecycleStatus;
+  readonly retiresAt?: string;
+  readonly price?: RateFacts;
+  /** Candidate blended ÷ each workflow model's blended, keyed by workflow model ID. */
+  readonly multiples: Readonly<Record<string, number>>;
+  /** Dollars per 30 days at the measured usage, when usage was supplied. */
+  readonly costPer30Days?: number;
+  readonly note?: string;
+}
+
+/** Dollars per 30 days at list rate, before caching, batch or discounts. */
+export interface UsageCost {
+  readonly usage: MeasuredUsage;
+  readonly from: 'config' | 'usage-file';
+  /** At today's rate. Absent unless the workflow resolves to exactly one priced model. */
+  readonly now?: number;
+  /** After the workflow model's dated rate change, if one is scheduled. */
+  readonly afterChange?: { readonly on: string; readonly dollars: number };
+  /** Why `now` is absent, when it is. */
+  readonly note?: string;
+}
+
+export interface WorkflowPrices {
+  readonly name: string;
+  /** `config` = declared in marinate.config.json; `auto` = named after a variable in the code. */
+  readonly origin: 'config' | 'auto';
+  readonly mix: TokenMix;
+  readonly models: readonly WorkflowModel[];
+  readonly watch: readonly WatchCandidate[];
+  readonly cost?: UsageCost;
+  /** References that matched a workflow with a declared `model` and were therefore not used. */
+  readonly ignoredMentions: number;
+}
+
+export interface PriceReport {
+  /** The day the rates are evaluated for (YYYY-MM-DD). */
+  readonly asOf: string;
+  readonly dataVersion: string;
+  readonly cliVersion: string;
+  readonly filesScanned: number;
+  readonly mode: 'config' | 'auto';
+  /** Reference date for "released since" (YYYY-MM-DD) and where it came from. */
+  readonly since: string;
+  readonly sinceFrom: 'flag' | 'lock' | 'default';
+  /** Price verifications older than this many days are flagged. */
+  readonly staleAfterDays: number;
+  readonly workflows: readonly WorkflowPrices[];
+  /** Model references that did not join any workflow. */
+  readonly unassigned: number;
+  /** Non-fatal remarks (for example usage given for a workflow that does not exist). */
+  readonly notes: readonly string[];
+}
+
+export interface PriceOptions {
+  /** Injected (YYYY-MM-DD) so the engine stays deterministic and clock-free. */
+  readonly today: string;
+  readonly cliVersion: string;
+  /** Configured workflows; absent or empty means auto-detect. */
+  readonly workflows?: Readonly<Record<string, WorkflowSpec>>;
+  /** Measured usage keyed by workflow name; wins over each workflow's own `usage`. */
+  readonly usage?: Readonly<Record<string, MeasuredUsage>>;
+  /** Explicit "released since" date; else the lock date; else 90 days before `today`. */
+  readonly since?: string;
+  readonly lock?: PriceLock;
+  /** Default 60. */
+  readonly staleAfterDays?: number;
+}
+
+export interface PriceLockModel {
+  readonly id: string;
+  readonly known: boolean;
+  /** Effective rate recorded when the lock was written; absent for an unpriced model. */
+  readonly inPerMTok?: number;
+  readonly outPerMTok?: number;
+  readonly rateKind?: 'standard' | 'time-bound';
+  /** End date of the time-bound rate in effect when the lock was written. */
+  readonly timeBoundThrough?: string;
+}
+
+export interface PriceLockWorkflow {
+  readonly origin: 'config' | 'auto';
+  readonly models: readonly PriceLockModel[];
+}
+
+/** `marinate.prices.lock.json`: what each workflow ran, at what rate, on the lock date. */
+export interface PriceLock {
+  readonly lockVersion: 1;
+  readonly date: string;
+  readonly dataVersion: string;
+  readonly workflows: Readonly<Record<string, PriceLockWorkflow>>;
+}
+
+export type PriceChangeRule =
+  | 'PW-RATE-CHANGED'
+  | 'PW-RATE-SCHEDULED'
+  | 'PW-MODEL-CHANGED'
+  | 'PW-WORKFLOW-ADDED'
+  | 'PW-WORKFLOW-REMOVED'
+  | 'PW-CHEAPER-RELEASED';
+
+export interface PriceChange {
+  readonly rule: PriceChangeRule;
+  readonly workflow: string;
+  readonly model?: string;
+  readonly message: string;
+  /** For rate changes: new blended ÷ old blended at the workflow's mix. */
+  readonly multiple?: number;
+  readonly sources: readonly string[];
+  readonly verifiedAt?: string;
+}
+
+export interface PriceCheck {
+  readonly asOf: string;
+  readonly lockDate: string;
+  readonly lockDataVersion: string;
+  readonly dataVersion: string;
+  readonly horizonDays: number;
+  readonly changes: readonly PriceChange[];
+  /**
+   * Dated rate changes inside the horizon that the lock already records. They never
+   * fail the check. They are repeated on every run until the change happens, so a
+   * change that was accepted weeks ago is not forgotten on the day it lands.
+   */
+  readonly upcoming: readonly PriceChange[];
 }

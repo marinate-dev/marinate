@@ -21,6 +21,10 @@ inputs:
     description: 'Post a summary comment on the pull request (needs pull-requests: write).'
     required: false
     default: 'false'
+  prices-check:
+    description: 'Also run `marinate prices --check` against marinate.prices.lock.json and add the result to the job summary. The job fails when a rate, model or workflow moved since the lock, or when there is no lock yet. Accept a change by running `marinate prices --update` and committing the lock.'
+    required: false
+    default: 'false'
 
 runs:
   using: 'composite'
@@ -80,6 +84,58 @@ runs:
           fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join("\n") + "\n");
         '
 
+    - name: Run marinate prices --check
+      id: prices
+      if: ${{ inputs.prices-check == 'true' }}
+      shell: bash
+      run: |
+        set +e
+        npx --yes "marinate-audit@${{ inputs.version }}" prices "${{ inputs.path }}" --check --json > marinate-prices.json
+        echo "exit=$?" >> "$GITHUB_OUTPUT"
+        # Human-readable render for logs (never fails the step itself).
+        npx --yes "marinate-audit@${{ inputs.version }}" prices "${{ inputs.path }}" --check || true
+
+    - name: Prices summary
+      if: ${{ inputs.prices-check == 'true' }}
+      shell: bash
+      env:
+        PRICES_EXIT: ${{ steps.prices.outputs.exit }}
+      run: |
+        node -e '
+          const fs = require("fs");
+          const lines = ["## 🥩 Marinate — prices by workflow", ""];
+          let r;
+          try { r = JSON.parse(fs.readFileSync("marinate-prices.json", "utf8")); } catch { r = null; }
+          if (!r) {
+            lines.push("`marinate prices --check` could not compare: there is no price lock yet, or the configuration has an error (see the step log).");
+            lines.push("Run `marinate prices --update` and commit `marinate.prices.lock.json` to start.");
+          } else {
+            lines.push(`Lock from **${r.lockDate}** (data \`${r.lockDataVersion}\`) compared with **${r.asOf}** (data \`${r.dataVersion}\`). Dated rate changes are flagged ${r.horizonDays} days ahead.`);
+            lines.push("");
+            if (r.changes.length === 0) {
+              lines.push("✅ Nothing moved since the lock.");
+            } else {
+              lines.push("| Rule | Workflow | What changed |");
+              lines.push("|---|---|---|");
+              for (const c of r.changes) {
+                const msg = String(c.message).replace(/\|/g, "\\|");
+                lines.push(`| ${c.rule} | \`${c.workflow}\`${c.model ? ` · ${c.model}` : ""} | ${msg} |`);
+              }
+              lines.push("");
+              lines.push(`**${r.changes.length} change${r.changes.length === 1 ? "" : "s"} since the lock.** Published list rates only, never a quality comparison. Run \`marinate prices --update\` and commit the lock to accept them.`);
+            }
+            if (Array.isArray(r.upcoming) && r.upcoming.length > 0) {
+              lines.push("");
+              lines.push("**Coming up** (already recorded in the lock, so it does not fail the check):");
+              lines.push("");
+              for (const c of r.upcoming) {
+                lines.push(`- \`${c.workflow}\`${c.model ? ` · ${c.model}` : ""}: ${c.message}`);
+              }
+            }
+          }
+          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join("\n") + "\n");
+        '
+
     - name: Enforce threshold
       shell: bash
       run: |
@@ -88,5 +144,17 @@ runs:
           exit 1
         elif [ "${{ steps.marinate.outputs.exit }}" = "2" ]; then
           echo "::error::marinate failed to run (configuration or execution error)"
+          exit 2
+        fi
+
+    - name: Enforce price lock
+      if: ${{ inputs.prices-check == 'true' }}
+      shell: bash
+      run: |
+        if [ "${{ steps.prices.outputs.exit }}" = "1" ]; then
+          echo "::error::marinate prices: a rate, model or workflow moved since marinate.prices.lock.json (see the job summary)"
+          exit 1
+        elif [ "${{ steps.prices.outputs.exit }}" = "2" ]; then
+          echo "::error::marinate prices --check could not run: no price lock yet, or a configuration error"
           exit 2
         fi

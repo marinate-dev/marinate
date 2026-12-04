@@ -20,7 +20,8 @@ Both exit 1 on drift by design. If both are clean, stop: no release.
 For each provider with drift, read the live pages the catalog cites (Anthropic:
 models overview, pricing, model deprecations, effort, prompt caching, release
 notes, migration guide; Claude Code model-config for the `opus`/`sonnet`/`fable`
-aliases) and apply only what the page says:
+aliases; Amazon: the Bedrock model card, which carries the model IDs, inference
+profiles and the pricing table) and apply only what the page says:
 
 - **New model** → a new entry: `id`, `aliases` (the id itself, plus any documented
   alias), `family`, `generation`, `released`, `status: active`, `pricing`
@@ -33,6 +34,24 @@ aliases) and apply only what the page says:
   deprecations page. Retired means the publisher returns an error.
 - **Price change** → `pricing`, and re-read the footnotes (introductory prices
   that became permanent, cache-read multipliers).
+- **Price re-read** → whenever you read a model's price off the live pricing page,
+  set `pricing.verifiedAt` to that day and `pricing.source` to the page you read it
+  on (the final URL after any redirect). Do this even when the number did not
+  change. Leave the entry's own `verifiedAt` alone unless you also re-checked its
+  lifecycle (status, retirement date, successor); the two dates mean different
+  things. `marinate prices` flags any price whose `pricing.verifiedAt` (or, when
+  absent, the entry's `verifiedAt`) is more than 60 days old.
+- **Dated temporary price** (an introductory rate with a stated end date) →
+  keep `inPerMTok`/`outPerMTok` as the durable rate that applies after it ends,
+  and add `pricing.timeBound: { inPerMTok, outPerMTok, through }`, where `through`
+  is the last day the temporary rate applies, as the page states it. Successor
+  price context keeps using the durable rate; `marinate prices` shows the rate in
+  effect on the day it runs and warns before it ends. When the temporary rate
+  ends, or the page says it is now the standard price, remove `timeBound`.
+- **Per-profile or per-platform prices** (for example Amazon Bedrock's US vs
+  Global inference profiles) → put the rate the catalog uses in `pricing` and
+  state the others in `platformNotes.<platform>.note`; `marinate prices` prints
+  that note next to the rate.
 - **Floating alias moved** → `currently` in `floating-aliases.json`.
 - Bump `data/version.json` to `YYYY.MM.DD.N` (N = 1 for the first release that day).
 - Bump `packages/cli/package.json` `version` (patch): the bundled data ships
@@ -45,7 +64,7 @@ context window and max output.
 ## 3. Prove it
 
 ```bash
-pnpm test                                   # 73+ tests incl. the data invariants
+pnpm test                                   # 150+ tests incl. the data invariants
 pnpm build && node packages/cli/dist/index.js check tests/fixtures
 node scripts/watch-sources.mjs --update     # accept the new baseline, only after the review
 ```

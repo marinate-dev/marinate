@@ -1,6 +1,6 @@
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { detectReferences, isWordLikeModelToken } from '@marinate-audit/engine';
+import { detectReferences, isValidDate, isWordLikeModelToken } from '@marinate-audit/engine';
 import type { CatalogEntry } from '@marinate-audit/engine';
 import { loadCatalog } from './data.js';
 
@@ -77,6 +77,50 @@ describe('catalog ↔ grammar reachability', () => {
     expect(unreachable, `unreachable catalog identifiers:\n  ${unreachable.join('\n  ')}`).toEqual(
       [],
     );
+  });
+
+  it('every Amazon identifier is loaded and reachable by the amazon grammar, inference-profile prefix included', () => {
+    // Guards the loader as well as the grammar: if amazon.json were left out of the
+    // publisher list, the generic check above would pass over an empty set.
+    const amazon = models.filter((m) => m.publisher === 'amazon');
+    expect(amazon.length).toBeGreaterThan(0);
+    for (const entry of amazon) {
+      for (const ident of identifiers(entry)) {
+        const refs = detectReferences({ path: 'probe.py', text: `client.converse(modelId="${ident}")` });
+        expect(refs.map((r) => `${r.publisher}:${r.raw}`)).toContain(`amazon:${ident}`);
+      }
+    }
+  });
+});
+
+describe('pricing invariants', () => {
+  const priced = models.filter((m) => m.pricing);
+
+  it('every pricing.verifiedAt is a real YYYY-MM-DD date', () => {
+    const bad = priced
+      .filter((m) => m.pricing!.verifiedAt !== undefined && !isValidDate(m.pricing!.verifiedAt))
+      .map((m) => `${m.id}: ${String(m.pricing!.verifiedAt)}`);
+    expect(bad, `bad pricing.verifiedAt:\n  ${bad.join('\n  ')}`).toEqual([]);
+  });
+
+  it('every time-bound rate has a real end date and positive rates', () => {
+    // A time-bound rate decides which number `marinate prices` prints today and when
+    // `prices --check` warns. A malformed end date would silently pick the wrong one.
+    const bad = priced
+      .filter((m) => m.pricing!.timeBound)
+      .filter((m) => {
+        const tb = m.pricing!.timeBound!;
+        return !isValidDate(tb.through) || !(tb.inPerMTok > 0) || !(tb.outPerMTok > 0);
+      })
+      .map((m) => `${m.id}: ${JSON.stringify(m.pricing!.timeBound)}`);
+    expect(bad, `bad timeBound:\n  ${bad.join('\n  ')}`).toEqual([]);
+  });
+
+  it('every pricing.source is an https URL', () => {
+    const bad = priced
+      .filter((m) => m.pricing!.source !== undefined && !/^https:\/\//.test(m.pricing!.source))
+      .map((m) => m.id);
+    expect(bad).toEqual([]);
   });
 });
 

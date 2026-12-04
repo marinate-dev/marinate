@@ -45,6 +45,16 @@ const GRAMMARS: readonly Grammar[] = [
     publisher: 'mistral',
     pattern: /\b(?:open-)?(?:mistral|mixtral|codestral|ministral|devstral|magistral|pixtral)-[a-z0-9.-]+\b/gi,
   },
+  // Amazon Bedrock IDs: `amazon.<family>…`, optionally behind a cross-Region inference
+  // profile prefix (`us.`, `global.`, `eu.`, `apac.`). Each segment after the family
+  // must start with a separator and continue with letters or digits, so a sentence-
+  // ending dot is never swallowed and a Nova ID's `:0` version suffix is kept. Only Ergo
+  // is catalogued; Nova and Titan are matched on purpose so a pin to them surfaces as
+  // UNKNOWN-MODEL instead of passing silently (the same precedent as Meta/Llama).
+  {
+    publisher: 'amazon',
+    pattern: /\b(?:(?:us|global|eu|apac)\.)?amazon\.(?:ergo|nova|titan)(?:[-.:][a-z0-9]+)*\b/gi,
+  },
 ];
 
 /** Bare model tokens too word-like for the free-text grammar; matched quoted only. */

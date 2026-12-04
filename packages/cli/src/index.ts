@@ -8,9 +8,10 @@
  * §4 supply chain). The only runtime dependency is our own engine.
  */
 
+import { existsSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import { resolve } from 'node:path';
-import { analyze, ENGINE_VERSION, explainRule } from '@marinate-audit/engine';
+import { analyze, ENGINE_VERSION, explainRule, isValidDate, RULE_INFO } from '@marinate-audit/engine';
 import type { FailOn, InputFile, SuppressionRule } from '@marinate-audit/engine';
 import { walk } from './walk.js';
 import { readStaged } from './staged.js';
@@ -18,8 +19,11 @@ import { loadCatalog, loadRules } from './data.js';
 import { loadConfig, expiredSuppressions } from './config.js';
 import { renderReport, shouldFail } from './render.js';
 import { showPrivacyNoticeOnce } from './banner.js';
+import { fail, isExitError } from './errors.js';
+import { matchesAny } from './ignore.js';
+import { runPrices, type PricesMode } from './prices.js';
 
-const CLI_VERSION = '0.1.2';
+const CLI_VERSION = '0.2.0';
 
 const FAIL_ON_VALUES: readonly FailOn[] = ['breaks', 'upgrade', 'behavior', 'stale', 'none'];
 
@@ -28,69 +32,54 @@ const HELP = `
 
   USAGE
     marinate check [path]        Scan a directory (default: current directory)
+    marinate prices [path]       Show each workflow's model, its published rate, and
+                                 what is about to change
+    marinate prices --update     Record today's models and rates in the price lock
+    marinate prices --check      Compare with the price lock; exit 1 if anything moved
 
   OPTIONS
-    --fail-on <level>            breaks | upgrade | behavior | stale | none  (default: breaks)
-    --staged                     Scan the git index (for pre-commit hooks)
-    --json                       Emit the machine-readable report on stdout
-    --explain <RULE>             Print what a rule means (e.g. LC-STALE) and exit
+    --fail-on <level>            check: breaks | upgrade | behavior | stale | none  (default: breaks)
+    --staged                     check: scan the git index (for pre-commit hooks)
+    --config <path>              Use this config file instead of <path>/marinate.config.json
+    --usage <file.json>          prices: measured token usage per workflow (overrides config)
+    --since <YYYY-MM-DD>         prices: list cheaper models released since this date
+    --horizon <days>             prices --check: warn about dated rate changes this close (default: 45)
+    --json                       Emit the machine-readable result on stdout
+    --explain <RULE>             Print what a rule means (e.g. LC-STALE, PW-RATE-CHANGED) and exit
     -h, --help                   Show this help
     -v, --version                Show version
 
   CONFIG
-    marinate.config.json at the repo root may set failOn, ignore globs, and
-    suppress[] (each suppression needs a reason). Command-line flags override it.
+    marinate.config.json at the repo root may set failOn, ignore globs,
+    suppress[] (each suppression needs a reason) and workflows for \`prices\`.
+    Command-line flags override it. The price lock sits beside the config:
+    marinate.prices.lock.json, or <name>.prices.lock.json for --config <name>.config.json.
+
+  PRICES
+    Published list rates only, never a quality comparison. Every blended rate states
+    its input:output mix (default 3:1). Dollar figures appear only for measured usage
+    and are at list rate, before caching, batch or discounts.
 
   EXIT CODES
-    0  no findings at or above the threshold
-    1  findings at or above the threshold
-    2  execution or configuration error
+    0  no findings at or above the threshold (prices --check: nothing changed)
+    1  findings at or above the threshold (prices --check: something changed)
+    2  execution or configuration error (prices --check: no lock yet)
 
   PRIVACY
     Marinate analyzes source locally. It does not upload source code, prompts,
     file paths, credentials, model configurations, or scan results.
 `;
 
-interface ExitError extends Error {
-  readonly exitCode: number;
-}
-
-function fail(message: string, exitCode = 2): never {
-  const error = new Error(message) as Error & { exitCode: number };
-  error.exitCode = exitCode;
-  throw error;
-}
-
-function isExitError(error: unknown): error is ExitError {
-  return error instanceof Error && typeof (error as ExitError).exitCode === 'number';
-}
-
-/** Minimal glob match for config `ignore` (same semantics as engine suppression paths). */
-function matchesAny(globs: readonly string[], file: string): boolean {
-  for (const glob of globs) {
-    const re = new RegExp(
-      '^' +
-        glob
-          .replace(/[.+^${}()|[\]\\]/g, '\\$&')
-          .replace(/\*\*/g, ' ')
-          .replace(/\*/g, '[^/]*')
-          .replace(/ /g, '.*') +
-        '$',
-    );
-    if (re.test(file)) return true;
-  }
-  return false;
-}
-
 interface CheckOptions {
   readonly failOn: FailOn;
   readonly json: boolean;
   readonly staged: boolean;
+  readonly configPath: string;
 }
 
 function runCheck(path: string, cli: Partial<CheckOptions>): number {
   const root = resolve(path);
-  const config = loadConfig(root);
+  const config = loadConfig(root, cli.configPath);
 
   // Precedence: CLI flag > config file > built-in default.
   const failOn: FailOn = cli.failOn ?? config.failOn ?? 'breaks';
@@ -146,6 +135,12 @@ function main(argv: readonly string[]): number {
       staged: { type: 'boolean', default: false },
       json: { type: 'boolean', default: false },
       explain: { type: 'string' },
+      config: { type: 'string' },
+      usage: { type: 'string' },
+      since: { type: 'string' },
+      horizon: { type: 'string' },
+      update: { type: 'boolean', default: false },
+      check: { type: 'boolean', default: false },
       help: { type: 'boolean', short: 'h', default: false },
       version: { type: 'boolean', short: 'v', default: false },
     },
@@ -159,7 +154,7 @@ function main(argv: readonly string[]): number {
   // --explain is a lookup, not a scan: print and exit.
   if (values.explain !== undefined) {
     const text = explainRule(values.explain);
-    if (!text) fail(`unknown rule ${JSON.stringify(values.explain)}. Known rules: LC-RETIRED, LC-DEPRECATED, LC-STALE, LC-FLOATING, UNKNOWN-MODEL`);
+    if (!text) fail(`unknown rule ${JSON.stringify(values.explain)}. Known rules: ${Object.keys(RULE_INFO).join(', ')}`);
     process.stdout.write(`\n${text}`);
     return 0;
   }
@@ -177,12 +172,55 @@ function main(argv: readonly string[]): number {
   }
 
   switch (command) {
-    case 'check':
+    case 'check': {
+      for (const flag of ['usage', 'since', 'horizon'] as const) {
+        if (values[flag] !== undefined) fail(`--${flag} applies to \`marinate prices\`, not \`check\``);
+      }
+      if (values.update || values.check) fail('--update and --check apply to `marinate prices`, not `check`');
+      if (values.config !== undefined && !existsSync(values.config)) fail(`config file not found: ${values.config}`);
       return runCheck(rest[0] ?? '.', {
         ...(failOnRaw !== undefined ? { failOn: failOnRaw as FailOn } : {}),
         json: values.json ?? false,
         staged: values.staged ?? false,
+        ...(values.config !== undefined ? { configPath: values.config } : {}),
       });
+    }
+    case 'prices': {
+      if (failOnRaw !== undefined || values.staged) {
+        fail('--fail-on and --staged apply to `marinate check`; `prices --check` fails on any change');
+      }
+      if (values.update && values.check) fail('use either --update or --check, not both');
+      if (values.since !== undefined && !isValidDate(values.since)) {
+        fail(`invalid --since ${JSON.stringify(values.since)}; expected a YYYY-MM-DD date`);
+      }
+      let horizonDays: number | undefined;
+      if (values.horizon !== undefined) {
+        if (!/^\d+$/.test(values.horizon)) fail(`invalid --horizon ${JSON.stringify(values.horizon)}; expected a whole number of days`);
+        horizonDays = Number(values.horizon);
+      }
+      if (horizonDays !== undefined && !values.check) fail('--horizon applies to `marinate prices --check`');
+      const mode: PricesMode = values.update ? 'update' : values.check ? 'check' : 'show';
+      const json = values.json ?? false;
+      if (!json) showPrivacyNoticeOnce((s) => process.stderr.write(s));
+      return runPrices(
+        rest[0] ?? '.',
+        {
+          mode,
+          json,
+          ...(values.config !== undefined ? { configPath: values.config } : {}),
+          ...(values.usage !== undefined ? { usagePath: values.usage } : {}),
+          ...(values.since !== undefined ? { since: values.since } : {}),
+          ...(horizonDays !== undefined ? { horizonDays } : {}),
+        },
+        {
+          today: new Date().toISOString().slice(0, 10),
+          catalog: loadCatalog(),
+          cliVersion: CLI_VERSION,
+          out: (s) => process.stdout.write(s),
+          err: (s) => process.stderr.write(s),
+        },
+      );
+    }
     default:
       fail(`unknown command ${JSON.stringify(command)}. Run \`marinate --help\`.`);
   }
