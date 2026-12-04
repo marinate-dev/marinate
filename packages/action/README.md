@@ -29,7 +29,14 @@ jobs:
 | `fail-on` | `breaks` | Fail the job at this severity or above |
 | `version` | `latest` | `marinate-audit` version — **pin it** in sensitive CI |
 | `comment` | `false` | Reserved for PR comments (needs `pull-requests: write`) |
+| `prices-check` | `false` | Also run `marinate prices --check` against the committed `marinate.prices.lock.json` |
 
 The action writes a findings table to the job summary and exits non-zero only when
 findings meet the `fail-on` threshold. Marinate runs entirely locally — no code,
 paths, or results leave the runner.
+
+With `prices-check: 'true'` the action also compares each workflow's models and
+published list rates with the lock file, adds what changed to the job summary, and
+fails the job if anything moved (or if there is no lock yet). Accept a change by
+running `marinate prices --update` and committing the lock. This suits a weekly
+scheduled workflow; see "Prices by workflow" in the main README.
