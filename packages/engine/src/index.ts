@@ -9,14 +9,19 @@
  */
 
 export * from './types.js';
-export { analyze } from './analyze.js';
+export { analyze, collectReferences } from './analyze.js';
 export { detectReferences, detectAll, isWordLikeModelToken } from './detect.js';
 export {
   indexCatalog,
   generationsBehind,
   priceContextFor,
+  blendedRate,
+  effectiveRate,
+  DEFAULT_MIX,
   type CatalogIndex,
 } from './catalog.js';
+export { isValidDate, addDays, daysBetween } from './dates.js';
+export { pathMatches } from './glob.js';
 export { findingKey } from './key.js';
 export {
   assertValidCatalogFile,

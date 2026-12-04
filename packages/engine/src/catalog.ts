@@ -1,7 +1,7 @@
 /**
  * Catalog-derived findings (PLAN.md §16.1).
  *
- * These are engine-generic: they work for all six publishers with zero per-publisher
+ * These are engine-generic: they work for every publisher with zero per-publisher
  * rules, because they only read the catalog. This is the entire value of Increment 1
  * and the founding hook ("your gemini-2.5 is two generations behind").
  *
@@ -11,10 +11,13 @@
 import type {
   Catalog,
   CatalogEntry,
+  EffectiveRate,
   FloatingAlias,
   ModelReference,
   Pricing,
   PriceContext,
+  Rate,
+  TokenMix,
 } from './types.js';
 
 /** Case-insensitive index over catalog IDs and their stable aliases. */
@@ -54,9 +57,38 @@ export function indexCatalog(catalog: Catalog): CatalogIndex {
   };
 }
 
+/** The input:output mix every blended number uses unless the user sets another. */
+export const DEFAULT_MIX: TokenMix = { in: 3, out: 1 };
+
+/**
+ * Blended rate per MTok at a mix: (mix.in·in + mix.out·out) / (mix.in + mix.out).
+ * At the default 3:1 this is exactly (3·in + 1·out)/4. Whoever prints the result
+ * must state the mix next to it.
+ */
+export function blendedRate(rate: Rate, mix: TokenMix = DEFAULT_MIX): number {
+  return (mix.in * rate.inPerMTok + mix.out * rate.outPerMTok) / (mix.in + mix.out);
+}
+
 /** Blended list-rate ratio, (3·in + 1·out)/4. The 3:1 assumption is always disclosed. */
 function blended(p: Pricing): number {
-  return (3 * p.inPerMTok + p.outPerMTok) / 4;
+  return blendedRate(p);
+}
+
+/**
+ * The rate in effect on `date` (YYYY-MM-DD): the time-bound rate on any day up to
+ * and including its `through` date, the durable list rate otherwise.
+ */
+export function effectiveRate(pricing: Pricing, date: string): EffectiveRate {
+  const tb = pricing.timeBound;
+  if (tb && date.slice(0, 10) <= tb.through) {
+    return { inPerMTok: tb.inPerMTok, outPerMTok: tb.outPerMTok, kind: 'time-bound', through: tb.through };
+  }
+  return { inPerMTok: pricing.inPerMTok, outPerMTok: pricing.outPerMTok, kind: 'standard' };
+}
+
+/** The durable list rate alone, without provenance or time-bound fields. */
+function durable(p: Pricing): Pricing {
+  return { inPerMTok: p.inPerMTok, outPerMTok: p.outPerMTok };
 }
 
 /**
@@ -96,9 +128,13 @@ export function priceContextFor(
     multiple >= 1.25 ? 'successor_cheaper' : multiple <= 0.8 ? 'successor_pricier' : undefined;
   if (!direction) return undefined;
 
+  // The successor comparison stays on the DURABLE list rate: a temporary rate that
+  // ends in a few weeks is not a basis for a migration decision, and `marinate prices`
+  // is where dated rates are shown. Stripping the provenance fields also keeps the
+  // `check --json` shape exactly what it was before pricing carried them.
   return {
-    currentPricing: entry.pricing,
-    successorPricing: successor.pricing,
+    currentPricing: durable(entry.pricing),
+    successorPricing: durable(successor.pricing),
     successorId: successor.id,
     blendedMultiple: Math.round(multiple * 100) / 100,
     direction,

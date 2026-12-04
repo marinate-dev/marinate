@@ -28,6 +28,7 @@ import {
   type CatalogIndex,
 } from './catalog.js';
 import { findingKey } from './key.js';
+import { pathMatches } from './glob.js';
 import type {
   AnalyzeOptions,
   Catalog,
@@ -41,27 +42,6 @@ import type {
   SuppressedFinding,
   SuppressionRule,
 } from './types.js';
-
-function pathMatches(glob: string | undefined, file: string): boolean {
-  if (!glob) return true;
-  // Minimal glob: ** matches across separators, * within a segment.
-  //
-  // Single pass with an ordered alternation so `**` is consumed before `*`. The
-  // previous version chained four .replace() calls and used a literal NUL byte as
-  // the `**` placeholder to stop the two star rules colliding. That worked, but it
-  // put a 0x00 in the source — which makes `file` report this module as binary data
-  // and makes BSD grep silently return NO MATCH instead of an error. A core file
-  // that cannot be searched is a real hazard: it cost two wrong conclusions about
-  // whether the price-context code was wired up at all. No sentinel, no problem.
-  const re = new RegExp(
-    '^' +
-      glob.replace(/\*\*|\*|[.+^${}()|[\]\\]/g, (m) =>
-        m === '**' ? '.*' : m === '*' ? '[^/]*' : `\\${m}`,
-      ) +
-      '$',
-  );
-  return re.test(file);
-}
 
 function isSuppressed(
   finding: Finding,
@@ -249,7 +229,7 @@ function unknownFinding(ref: ModelReference): Finding {
     platformConfidence: 'unknown',
     surface: ref.context === 'agent-config' ? 'agent-config' : 'unknown',
     downgraded: false,
-    message: `"${ref.raw}" looks like ${ref.publisher ? `${ref.publisher === 'openai' ? 'an OpenAI' : `a ${ref.publisher}`}-style ID` : 'a model ID'} but is not in the catalog — a typo, a very new release, or a private deployment name. Not analyzed.`,
+    message: `"${ref.raw}" looks like ${ref.publisher ? `${ref.publisher === 'openai' ? 'an OpenAI' : ref.publisher === 'amazon' ? 'an Amazon' : `a ${ref.publisher}`}-style ID` : 'a model ID'} but is not in the catalog — a typo, a very new release, or a private deployment name. Not analyzed.`,
     sources: [],
     verifiedAt: '',
   };
@@ -301,15 +281,15 @@ const SEVERITY_BUCKET: Record<Severity, keyof Report['summary']> = {
   unresolved: 'unresolved',
 };
 
-export function analyze(
+/**
+ * Every model reference in the files: the publisher grammars plus the quoted-only
+ * terms. Shared by `analyze` and the prices-by-workflow report so both commands see
+ * exactly the same references.
+ */
+export function collectReferences(
   files: readonly InputFile[],
   catalog: Catalog,
-  _rules: RuleSet,
-  options: AnalyzeOptions,
-): Report {
-  const started = Date.now();
-  const index = indexCatalog(catalog);
-
+): ModelReference[] {
   // Terms matched only as complete quoted literals: floating tier aliases (bare
   // `opus`) AND word-like catalog aliases (bare `o1`), both too word-like for the
   // free-text grammar. This is what lets `model: "o1"` resolve while `const o1 = …`
@@ -322,10 +302,21 @@ export function analyze(
         .map((a) => ({ term: a, publisher: m.publisher })),
     ),
   ];
-  const references = [
+  return [
     ...detectAll(files),
     ...files.flatMap((file) => detectAliasReferences(file, aliasTerms)),
   ].sort((a, b) => a.file.localeCompare(b.file) || a.range.start - b.range.start);
+}
+
+export function analyze(
+  files: readonly InputFile[],
+  catalog: Catalog,
+  _rules: RuleSet,
+  options: AnalyzeOptions,
+): Report {
+  const started = Date.now();
+  const index = indexCatalog(catalog);
+  const references = collectReferences(files, catalog);
 
   const active: Finding[] = [];
   const suppressed: SuppressedFinding[] = [];

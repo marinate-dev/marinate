@@ -44,9 +44,10 @@ export const RULE_INFO: Readonly<Record<string, RuleInfo>> = {
   'UNKNOWN-MODEL': {
     id: 'UNKNOWN-MODEL',
     title: 'Model-shaped string not in the catalog',
-    what: 'A string that looks like a model ID but is not catalogued — a typo, a brand-new release, or a private deployment name. It is reported but not analyzed.',
+    what: 'A string that looks like a model ID but is not catalogued — a typo, a brand-new release, or a private deployment name. It is reported but not analyzed. Some families are recognised on purpose without being catalogued (Meta Llama, Amazon Nova and Titan), so a pin to one of them is reported instead of passing silently.',
     severity: 'Unresolved (informational). Never fails CI.',
   },
+
 };
 
 /** Render an explanation for a rule id, or undefined if unknown. */

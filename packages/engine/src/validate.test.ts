@@ -21,6 +21,31 @@ describe('validateCatalogEntry', () => {
     const bad = { ...good, pricing: { inPerMTok: 'free', outPerMTok: 1 } };
     expect(validateCatalogEntry(bad, 'f[0]').join()).toContain('pricing');
   });
+
+  it('accepts amazon as a publisher', () => {
+    expect(validateCatalogEntry({ ...good, publisher: 'amazon' }, 'f[0]')).toEqual([]);
+  });
+
+  it('accepts price provenance and a time-bound rate', () => {
+    const pricing = {
+      inPerMTok: 1.5, outPerMTok: 7.5, verifiedAt: '2026-12-04', source: 'https://example.test/pricing',
+      timeBound: { inPerMTok: 0.75, outPerMTok: 3.75, through: '2026-12-31' },
+    };
+    expect(validateCatalogEntry({ ...good, pricing }, 'f[0]')).toEqual([]);
+  });
+
+  it('rejects a bad pricing.verifiedAt, source or timeBound', () => {
+    const base = { inPerMTok: 1, outPerMTok: 2 };
+    expect(validateCatalogEntry({ ...good, pricing: { ...base, verifiedAt: '2026-02-30' } }, 'f[0]').join()).toContain('pricing.verifiedAt');
+    expect(validateCatalogEntry({ ...good, pricing: { ...base, source: 'http://x' } }, 'f[0]').join()).toContain('pricing.source');
+    for (const timeBound of [
+      { inPerMTok: 0, outPerMTok: 1, through: '2026-12-31' },
+      { inPerMTok: 1, outPerMTok: 1, through: 'end of year' },
+      { inPerMTok: 1, outPerMTok: 1 },
+    ]) {
+      expect(validateCatalogEntry({ ...good, pricing: { ...base, timeBound } }, 'f[0]').join()).toContain('pricing.timeBound');
+    }
+  });
 });
 
 describe('assertValidCatalogFile', () => {

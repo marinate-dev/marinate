@@ -17,7 +17,7 @@ import { fileURLToPath } from 'node:url';
 import type { Catalog, CatalogEntry, FloatingAlias, RuleSet } from '@marinate-audit/engine';
 import { assertValidCatalogFile, assertValidFloatingFile } from '@marinate-audit/engine';
 
-const PUBLISHERS = ['anthropic', 'openai', 'google', 'xai', 'meta', 'mistral'] as const;
+const PUBLISHERS = ['anthropic', 'openai', 'google', 'xai', 'meta', 'mistral', 'amazon'] as const;
 
 function dataRoot(override?: string): string {
   if (override) return override;

@@ -292,3 +292,30 @@ describe('analyze — determinism & keys', () => {
     expect(ka).toMatch(/^F-[a-z2-7]{10}$/);
   });
 });
+
+describe('analyze — amazon and dated prices', () => {
+  it('reports an uncatalogued Nova pin as UNKNOWN-MODEL instead of passing silently', () => {
+    const report = run([{ path: 'x.py', text: `modelId="amazon.nova-pro-v1:0"` }]);
+    const f = report.findings.find((x) => x.rule === 'UNKNOWN-MODEL')!;
+    expect(f.model).toBe('amazon.nova-pro-v1:0');
+    expect(f.message).toContain('an Amazon-style ID');
+  });
+
+  it('successor price context stays on the durable rate and keeps its old shape', () => {
+    const catalog: Catalog = {
+      version: 't',
+      models: [
+        { id: 'gemini-8.0-flash', publisher: 'google', aliases: [], status: 'active', successor: 'gemini-8.1-flash', pricing: { inPerMTok: 6, outPerMTok: 30 }, sources: ['x'], verifiedAt: '2026-07-23' },
+        {
+          id: 'gemini-8.1-flash', publisher: 'google', aliases: [], status: 'active', sources: ['x'], verifiedAt: '2026-07-23',
+          pricing: { inPerMTok: 3, outPerMTok: 15, verifiedAt: '2026-07-23', source: 'https://x', timeBound: { inPerMTok: 0.1, outPerMTok: 0.1, through: '2099-01-01' } },
+        },
+      ],
+      floatingAliases: [],
+    };
+    const report = analyze([{ path: 'x.ts', text: `"gemini-8.0-flash"` }], catalog, RULES, OPTS);
+    const pc = report.findings.find((f) => f.rule === 'LC-STALE')!.priceContext!;
+    expect(pc.blendedMultiple).toBe(2);
+    expect(pc.successorPricing).toEqual({ inPerMTok: 3, outPerMTok: 15 });
+  });
+});

@@ -9,10 +9,15 @@
  * decides what to do with them (refuse to run, in practice).
  */
 
+import { isValidDate } from './dates.js';
 import type { CatalogEntry, FloatingAlias } from './types.js';
 
 const STATUSES = new Set(['active', 'deprecated', 'retired']);
-const PUBLISHERS = new Set(['anthropic', 'openai', 'google', 'xai', 'meta', 'mistral']);
+const PUBLISHERS = new Set(['anthropic', 'openai', 'google', 'xai', 'meta', 'mistral', 'amazon']);
+
+function isPositiveNumber(v: unknown): boolean {
+  return typeof v === 'number' && Number.isFinite(v) && v > 0;
+}
 
 function isObject(v: unknown): v is Record<string, unknown> {
   return typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -37,8 +42,29 @@ export function validateCatalogEntry(entry: unknown, where: string): string[] {
   }
   if (entry['pricing'] !== undefined) {
     const p = entry['pricing'];
+    const id = String(entry['id']);
     if (!isObject(p) || typeof p['inPerMTok'] !== 'number' || typeof p['outPerMTok'] !== 'number') {
-      problems.push(`${where} (${String(entry['id'])}): "pricing" must have numeric inPerMTok/outPerMTok`);
+      problems.push(`${where} (${id}): "pricing" must have numeric inPerMTok/outPerMTok`);
+    } else {
+      if (p['verifiedAt'] !== undefined && !isValidDate(p['verifiedAt'])) {
+        problems.push(`${where} (${id}): "pricing.verifiedAt" must be a YYYY-MM-DD date`);
+      }
+      if (p['source'] !== undefined && (typeof p['source'] !== 'string' || !/^https:\/\//.test(p['source']))) {
+        problems.push(`${where} (${id}): "pricing.source" must be an https URL`);
+      }
+      if (p['timeBound'] !== undefined) {
+        const tb = p['timeBound'];
+        if (
+          !isObject(tb) ||
+          !isPositiveNumber(tb['inPerMTok']) ||
+          !isPositiveNumber(tb['outPerMTok']) ||
+          !isValidDate(tb['through'])
+        ) {
+          problems.push(
+            `${where} (${id}): "pricing.timeBound" needs positive inPerMTok/outPerMTok and a YYYY-MM-DD "through"`,
+          );
+        }
+      }
     }
   }
   if (entry['status'] === 'deprecated' && entry['retiresAt'] !== undefined && typeof entry['retiresAt'] !== 'string') {
