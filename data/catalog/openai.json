@@ -9,7 +9,9 @@
     "status": "active",
     "pricing": {
       "inPerMTok": 10,
-      "outPerMTok": 50
+      "outPerMTok": 50,
+      "verifiedAt": "2026-12-04",
+      "source": "https://developers.openai.com/api/docs/pricing"
     },
     "sources": [
       "https://developers.openai.com/api/docs/models",
@@ -29,7 +31,9 @@
     "status": "active",
     "pricing": {
       "inPerMTok": 2,
-      "outPerMTok": 10
+      "outPerMTok": 10,
+      "verifiedAt": "2026-12-04",
+      "source": "https://developers.openai.com/api/docs/pricing"
     },
     "sources": [
       "https://developers.openai.com/api/docs/models",
@@ -49,7 +53,9 @@
     "status": "active",
     "pricing": {
       "inPerMTok": 2,
-      "outPerMTok": 10
+      "outPerMTok": 10,
+      "verifiedAt": "2026-12-04",
+      "source": "https://developers.openai.com/api/docs/pricing"
     },
     "sources": [
       "https://developers.openai.com/api/docs/models/gpt-6-sol",
@@ -68,7 +74,9 @@
     "status": "active",
     "pricing": {
       "inPerMTok": 0.1,
-      "outPerMTok": 0.5
+      "outPerMTok": 0.5,
+      "verifiedAt": "2026-12-04",
+      "source": "https://developers.openai.com/api/docs/pricing"
     },
     "sources": [
       "https://developers.openai.com/api/docs/models",
@@ -88,7 +96,9 @@
     "status": "active",
     "pricing": {
       "inPerMTok": 5,
-      "outPerMTok": 30
+      "outPerMTok": 30,
+      "verifiedAt": "2026-12-04",
+      "source": "https://developers.openai.com/api/docs/pricing"
     },
     "sources": [
       "https://developers.openai.com/api/docs/models",
@@ -107,8 +117,10 @@
     "released": "2026-07-09",
     "status": "active",
     "pricing": {
-      "inPerMTok": 2.5,
-      "outPerMTok": 15
+      "inPerMTok": 2,
+      "outPerMTok": 12,
+      "verifiedAt": "2026-12-04",
+      "source": "https://developers.openai.com/api/docs/pricing"
     },
     "sources": [
       "https://developers.openai.com/api/docs/models",
@@ -126,8 +138,10 @@
     "released": "2026-07-09",
     "status": "active",
     "pricing": {
-      "inPerMTok": 1,
-      "outPerMTok": 6
+      "inPerMTok": 0.2,
+      "outPerMTok": 1.2,
+      "verifiedAt": "2026-12-04",
+      "source": "https://developers.openai.com/api/docs/pricing"
     },
     "sources": [
       "https://developers.openai.com/api/docs/models",

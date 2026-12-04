@@ -28,7 +28,14 @@
     "status": "active",
     "pricing": {
       "inPerMTok": 1.5,
-      "outPerMTok": 7.5
+      "outPerMTok": 7.5,
+      "verifiedAt": "2026-12-04",
+      "source": "https://aistudio.google.com/docs/pricing",
+      "timeBound": {
+        "inPerMTok": 0.75,
+        "outPerMTok": 3.75,
+        "through": "2026-12-31"
+      }
     },
     "sources": [
       "https://ai.google.dev/gemini-api/docs/models",
@@ -63,7 +70,14 @@
     "status": "active",
     "pricing": {
       "inPerMTok": 1.5,
-      "outPerMTok": 7.5
+      "outPerMTok": 7.5,
+      "verifiedAt": "2026-12-04",
+      "source": "https://aistudio.google.com/docs/pricing",
+      "timeBound": {
+        "inPerMTok": 0.75,
+        "outPerMTok": 3.75,
+        "through": "2026-12-31"
+      }
     },
     "sources": [
       "https://ai.google.dev/gemini-api/docs/models",
@@ -103,7 +117,9 @@
     "status": "active",
     "pricing": {
       "inPerMTok": 0.3,
-      "outPerMTok": 2.5
+      "outPerMTok": 2.5,
+      "verifiedAt": "2026-12-04",
+      "source": "https://aistudio.google.com/docs/pricing"
     },
     "sources": [
       "https://ai.google.dev/gemini-api/docs/models",

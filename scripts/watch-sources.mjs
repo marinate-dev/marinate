@@ -80,7 +80,10 @@ function collectSources() {
     if (!file.endsWith('.json')) continue;
     const entries = JSON.parse(readFileSync(join(CATALOG_DIR, file), 'utf8'));
     for (const entry of Array.isArray(entries) ? entries : []) {
-      for (const url of entry.sources ?? []) {
+      // The pricing page a rate was read from is a source too, even when it is not
+      // repeated in `sources` (Google's pricing page moved hosts in 2026-12).
+      const pricingSource = entry.pricing?.source ? [entry.pricing.source] : [];
+      for (const url of [...(entry.sources ?? []), ...pricingSource]) {
         if (!urls.has(url)) urls.set(url, new Set());
         urls.get(url).add(entry.publisher ?? file.replace('.json', ''));
       }

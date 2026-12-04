@@ -212,7 +212,9 @@
     "status": "active",
     "pricing": {
       "inPerMTok": 4,
-      "outPerMTok": 20
+      "outPerMTok": 20,
+      "verifiedAt": "2026-12-04",
+      "source": "https://platform.claude.com/docs/en/about-claude/pricing"
     },
     "capabilities": {
       "samplingParams": false,
@@ -414,7 +416,9 @@
     "status": "active",
     "pricing": {
       "inPerMTok": 2,
-      "outPerMTok": 10
+      "outPerMTok": 10,
+      "verifiedAt": "2026-12-04",
+      "source": "https://platform.claude.com/docs/en/about-claude/pricing"
     },
     "capabilities": {
       "samplingParams": false,
@@ -454,7 +458,9 @@
     "status": "active",
     "pricing": {
       "inPerMTok": 2,
-      "outPerMTok": 10
+      "outPerMTok": 10,
+      "verifiedAt": "2026-12-04",
+      "source": "https://platform.claude.com/docs/en/about-claude/pricing"
     },
     "capabilities": {
       "samplingParams": false,
@@ -719,7 +725,9 @@
     "status": "active",
     "pricing": {
       "inPerMTok": 0.1,
-      "outPerMTok": 0.5
+      "outPerMTok": 0.5,
+      "verifiedAt": "2026-12-04",
+      "source": "https://platform.claude.com/docs/en/about-claude/pricing"
     },
     "capabilities": {
       "samplingParams": false,
