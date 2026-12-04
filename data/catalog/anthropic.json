@@ -50,9 +50,12 @@
     "generation": 5.1,
     "released": "2026-09-01",
     "status": "active",
+    "successor": "claude-fable-5-2",
     "pricing": {
       "inPerMTok": 10,
-      "outPerMTok": 50
+      "outPerMTok": 50,
+      "verifiedAt": "2026-09-29",
+      "source": "https://platform.claude.com/docs/en/about-claude/pricing"
     },
     "capabilities": {
       "samplingParams": false,
@@ -75,9 +78,52 @@
       "https://platform.claude.com/docs/en/build-with-claude/effort",
       "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
       "https://platform.claude.com/docs/en/release-notes/api",
-      "https://platform.claude.com/docs/en/about-claude/models/migration-guide"
+      "https://platform.claude.com/docs/en/about-claude/models/migration-guide",
+      "https://platform.claude.com/docs/en/models/fable-5-2/migration-guide"
     ],
-    "verifiedAt": "2026-09-29"
+    "verifiedAt": "2026-12-04"
+  },
+  {
+    "id": "claude-fable-5-2",
+    "publisher": "anthropic",
+    "aliases": [
+      "claude-fable-5-2"
+    ],
+    "family": "claude-fable",
+    "generation": 5.2,
+    "released": "2026-11-09",
+    "status": "active",
+    "pricing": {
+      "inPerMTok": 8,
+      "outPerMTok": 40,
+      "verifiedAt": "2026-12-04",
+      "source": "https://platform.claude.com/docs/en/about-claude/pricing"
+    },
+    "capabilities": {
+      "samplingParams": false,
+      "budgetTokens": false,
+      "adaptiveThinking": true,
+      "prefill": false,
+      "effort": [
+        "max",
+        "xhigh",
+        "high",
+        "medium",
+        "low"
+      ],
+      "cacheMinTokens": 512
+    },
+    "sources": [
+      "https://platform.claude.com/docs/en/models/fable-5-2/overview",
+      "https://platform.claude.com/docs/en/models/fable-5-2/migration-guide",
+      "https://platform.claude.com/docs/en/about-claude/pricing",
+      "https://platform.claude.com/docs/en/about-claude/model-deprecations",
+      "https://platform.claude.com/docs/en/build-with-claude/effort",
+      "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+      "https://platform.claude.com/docs/en/build-with-claude/extended-thinking",
+      "https://platform.claude.com/docs/en/release-notes/api"
+    ],
+    "verifiedAt": "2026-12-04"
   },
   {
     "id": "claude-mythos-5",

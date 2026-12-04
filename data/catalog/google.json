@@ -6,17 +6,85 @@
     "family": "gemini-4",
     "generation": 4,
     "released": "2026-10-13",
+    "status": "deprecated",
+    "retiresAt": "2026-12-15",
+    "successor": "gemini-4-carbon",
+    "pricing": {
+      "inPerMTok": 4,
+      "outPerMTok": 20,
+      "verifiedAt": "2026-10-15",
+      "source": "https://ai.google.dev/gemini-api/docs/pricing"
+    },
+    "sources": [
+      "https://ai.google.dev/gemini-api/docs/models",
+      "https://ai.google.dev/gemini-api/docs/pricing",
+      "https://ai.google.dev/gemini-api/docs/deprecations",
+      "https://ai.google.dev/gemini-api/docs/changelog"
+    ],
+    "verifiedAt": "2026-12-04"
+  },
+  {
+    "id": "gemini-4-carbon",
+    "publisher": "google",
+    "aliases": [],
+    "family": "gemini-4",
+    "generation": 4,
+    "released": "2026-11-10",
     "status": "active",
     "pricing": {
       "inPerMTok": 4,
-      "outPerMTok": 20
+      "outPerMTok": 20,
+      "verifiedAt": "2026-12-04",
+      "source": "https://aistudio.google.com/docs/pricing"
     },
     "sources": [
       "https://ai.google.dev/gemini-api/docs/models",
       "https://ai.google.dev/gemini-api/docs/pricing",
       "https://ai.google.dev/gemini-api/docs/changelog"
     ],
-    "verifiedAt": "2026-10-15"
+    "verifiedAt": "2026-12-04"
+  },
+  {
+    "id": "gemini-4-hydrogen",
+    "publisher": "google",
+    "aliases": [],
+    "family": "gemini-4",
+    "generation": 4,
+    "released": "2026-11-12",
+    "status": "active",
+    "pricing": {
+      "inPerMTok": 1.5,
+      "outPerMTok": 7.5,
+      "verifiedAt": "2026-12-04",
+      "source": "https://aistudio.google.com/docs/pricing"
+    },
+    "sources": [
+      "https://ai.google.dev/gemini-api/docs/models",
+      "https://ai.google.dev/gemini-api/docs/pricing",
+      "https://ai.google.dev/gemini-api/docs/changelog"
+    ],
+    "verifiedAt": "2026-12-04"
+  },
+  {
+    "id": "gemini-4-neon",
+    "publisher": "google",
+    "aliases": [],
+    "family": "gemini-4",
+    "generation": 4,
+    "released": "2026-11-18",
+    "status": "active",
+    "pricing": {
+      "inPerMTok": 3,
+      "outPerMTok": 15,
+      "verifiedAt": "2026-12-04",
+      "source": "https://aistudio.google.com/docs/pricing"
+    },
+    "sources": [
+      "https://ai.google.dev/gemini-api/docs/models",
+      "https://ai.google.dev/gemini-api/docs/pricing",
+      "https://ai.google.dev/gemini-api/docs/changelog"
+    ],
+    "verifiedAt": "2026-12-04"
   },
   {
     "id": "gemini-3.8-flash",
@@ -140,14 +208,16 @@
     "successor": "gemini-3.5-flash-lite",
     "pricing": {
       "inPerMTok": 0.25,
-      "outPerMTok": 1.5
+      "outPerMTok": 1.5,
+      "verifiedAt": "2026-12-04",
+      "source": "https://aistudio.google.com/docs/pricing"
     },
     "sources": [
       "https://ai.google.dev/gemini-api/docs/models",
       "https://ai.google.dev/gemini-api/docs/pricing",
       "https://ai.google.dev/gemini-api/docs/deprecations"
     ],
-    "verifiedAt": "2026-07-23"
+    "verifiedAt": "2026-12-04"
   },
   {
     "id": "gemini-3.1-pro-preview",

@@ -1,5 +1,49 @@
 [
   {
+    "id": "gpt-6.2-astra",
+    "publisher": "openai",
+    "aliases": [],
+    "family": "gpt-6",
+    "generation": 6.2,
+    "released": "2026-11-17",
+    "status": "active",
+    "pricing": {
+      "inPerMTok": 8,
+      "outPerMTok": 40,
+      "verifiedAt": "2026-12-04",
+      "source": "https://developers.openai.com/api/docs/pricing"
+    },
+    "sources": [
+      "https://developers.openai.com/api/docs/models",
+      "https://developers.openai.com/api/docs/models/gpt-6.2-astra",
+      "https://developers.openai.com/api/docs/pricing",
+      "https://developers.openai.com/api/docs/changelog"
+    ],
+    "verifiedAt": "2026-12-04"
+  },
+  {
+    "id": "gpt-6.2-sol",
+    "publisher": "openai",
+    "aliases": [],
+    "family": "gpt-6",
+    "generation": 6.2,
+    "released": "2026-11-17",
+    "status": "active",
+    "pricing": {
+      "inPerMTok": 2,
+      "outPerMTok": 10,
+      "verifiedAt": "2026-12-04",
+      "source": "https://developers.openai.com/api/docs/pricing"
+    },
+    "sources": [
+      "https://developers.openai.com/api/docs/models",
+      "https://developers.openai.com/api/docs/models/gpt-6.2-sol",
+      "https://developers.openai.com/api/docs/pricing",
+      "https://developers.openai.com/api/docs/changelog"
+    ],
+    "verifiedAt": "2026-12-04"
+  },
+  {
     "id": "gpt-6-astra",
     "publisher": "openai",
     "aliases": [],
@@ -42,6 +86,28 @@
       "https://developers.openai.com/api/docs/changelog"
     ],
     "verifiedAt": "2026-10-15"
+  },
+  {
+    "id": "gpt-6.1-terra",
+    "publisher": "openai",
+    "aliases": [],
+    "family": "gpt-6",
+    "generation": 6.1,
+    "released": "2026-10-26",
+    "status": "active",
+    "pricing": {
+      "inPerMTok": 1,
+      "outPerMTok": 5,
+      "verifiedAt": "2026-12-04",
+      "source": "https://developers.openai.com/api/docs/pricing"
+    },
+    "sources": [
+      "https://developers.openai.com/api/docs/models",
+      "https://developers.openai.com/api/docs/models/gpt-6.1-terra",
+      "https://developers.openai.com/api/docs/pricing",
+      "https://developers.openai.com/api/docs/changelog"
+    ],
+    "verifiedAt": "2026-12-04"
   },
   {
     "id": "gpt-6-sol",
